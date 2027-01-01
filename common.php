@@ -5,6 +5,16 @@ date_default_timezone_set('Asia/Beirut');
 ini_set('display_errors', '0');
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
+// Lets the Flutter app call this API from a browser (Chrome) too.
+// Chrome first asks "am I allowed?" with an OPTIONS request, so answer and stop.
+header('Access-Control-Allow-Origin: *');
+header('Access-Control-Allow-Methods: GET, POST');
+header('Access-Control-Allow-Headers: Content-Type, X-Session-Token');
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
+    http_response_code(204);
+    exit;
+}
+
 // Any unexpected problem: write details to the private log, tell the app little.
 set_exception_handler(function (Throwable $e) {
     error_log((string) $e);
