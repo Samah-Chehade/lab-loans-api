@@ -66,9 +66,25 @@ function captcha_png(string $text): string
     $data = "\x78\x01\x01" . pack('vv', $size, $size ^ 0xFFFF) . $raw . hash('adler32', $raw, true);
 
     return "\x89PNG\r\n\x1a\n"
-        . png_part('IHDR', pack('NNC5', $width, $height, 8, 0, 0, 0, 0))
+        . png_part('IHDR', pack('NNC5', $width, $height, 8, 3, 0, 0, 0))
+        . png_part('PLTE', captcha_colours())
         . png_part('IDAT', $data)
         . png_part('IEND', '');
+}
+
+// Turns each shade (45 = letters, 235 = background) into the app's blues.
+function captcha_colours(): string
+{
+    $dark = [31, 82, 145];        // the app's dark blue
+    $light = [227, 242, 253];     // the app's light blue
+    $colours = '';
+    for ($shade = 0; $shade < 256; $shade++) {
+        $mix = max(0, min(1, ($shade - 45) / 190));
+        foreach ([0, 1, 2] as $part) {
+            $colours .= chr((int) round($dark[$part] + ($light[$part] - $dark[$part]) * $mix));
+        }
+    }
+    return $colours;
 }
 
 function png_part(string $type, string $data): string
